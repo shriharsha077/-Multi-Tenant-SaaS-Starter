@@ -30,6 +30,8 @@ The setup script preserves an existing ignored .env file. If port 8080 is busy, 
 
 ## Verify locally
 
+See [measured results and test conditions](docs/benchmarks.md) for the baseline, burst and concurrent quota tests.
+
 Run the following checks with Python 3 against the running local stack. Both create disposable accounts. The race test seeds the new Pro workspace with 49,999 units used and sends 20 requests across two keys for the last unit.
 
 ```sh
