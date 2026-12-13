@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+@theme {
+  --font-sans: 'Manrope Variable', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+}
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+  h2 {
+    @apply flex items-center gap-2 text-lg font-extrabold tracking-tight;
+  }
+  h2 svg {
+    @apply text-teal-700;
+  }
+  button {
+    @apply cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-teal-600;
+  }
+  label {
+    @apply text-sm font-bold;
+  }
+  input,
+  select {
+    @apply mt-2 block w-full rounded-lg bg-white border border-slate-300 px-3 py-3 text-base font-medium placeholder:text-slate-400;
+  }
+  [role='alert'] {
+    @apply rounded-lg bg-red-50 p-3 text-sm text-red-800;
+  }
+  dl div {
+    @apply flex justify-between gap-2;
+  }
+  dd {
+    @apply font-extrabold text-slate-900;
+  }
+  th,
+  td {
+    @apply text-left py-3 text-xs pr-3;
+  }
+  th {
+    @apply text-slate-500;
+  }
+  td {
+    @apply border-t border-slate-100 font-mono;
+  }
+  code {
+    @apply text-xs text-teal-900;
+  }
+}
+.hero {
+  background: radial-gradient(circle at 72% 67%, #103349, transparent 55%), #101b30;
+}
+.wrap {
+  @apply mx-auto w-[92%] max-w-6xl;
+}
+.primary,
+.secondary {
+  @apply inline-flex justify-center items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold shadow-xs;
+}
+.primary {
+  @apply bg-teal-700 text-white enabled:hover:bg-teal-800;
+}
+.secondary {
+  @apply bg-white border border-slate-200 enabled:hover:bg-slate-100;
+}
+.panel {
+  @apply min-w-0 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs;
+}
+.sub {
+  @apply text-slate-600 text-xs leading-5 font-medium;
+}
+.pill {
+  @apply inline-block rounded-md bg-teal-50 text-teal-800 font-bold px-2 py-1 text-xs;
+}
+.chart {
+  @apply flex justify-around items-end gap-1 h-28 mt-5;
+  background: repeating-linear-gradient(#edf2f6, #edf2f6 1px, transparent 1px, transparent 25%);
+}
