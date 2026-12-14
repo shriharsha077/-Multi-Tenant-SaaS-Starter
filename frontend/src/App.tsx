@@ -1,68 +1,38 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowRight, AudioLines, LogOut } from 'lucide-react'
+import { ArrowRight, LogOut } from 'lucide-react'
 import { api, explain, type Session } from './api'
 import Dashboard from './Dashboard'
 
 function Logo() {
   return (
-    <div className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-white">
-      <AudioLines className="size-8 text-teal-300" strokeWidth={2.6} /> MeterFlow
+    <div className="brand">
+      <svg width="36" height="32" viewBox="0 0 36 32" fill="currentColor" aria-hidden="true">
+        <path d="M0 29V13L9 4v25zm12 0V13l9-9v25z" />
+        <path d="M24 29V13l9-9v25z" fill="#df5023"/>
+      </svg>
+      MeterFlow
     </div>
   )
 }
 
 function Diagram() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 460 215" className="w-full mt-12 hidden lg:block">
-      <defs>
-        <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r="1" fill="#36516a" />
-        </pattern>
-        <linearGradient id="chip" x2="1" y2="1">
-          <stop stopColor="#43ead4" />
-          <stop offset="1" stopColor="#119d99" />
-        </linearGradient>
-      </defs>
-      <rect width="460" height="215" fill="url(#dots)" />
-      {[35, 107, 179].map((y, i) => (
-        <g key={y}>
-          <path
-            d={
-              'M28 ' +
-              y +
-              ' H90 Q115 ' +
-              y +
-              ' 138 ' +
-              (107 + y) / 2 +
-              ' T189 107 H271 Q299 107 322 ' +
-              (107 + y) / 2 +
-              ' T370 ' +
-              y +
-              ' H432'
-            }
-            stroke="#60c9cb"
-            strokeWidth="1.5"
-            fill="none"
-          />
-          <circle cx={i === 1 ? 134 : 76} cy={y} r="4" fill="#5df5d4" />
-          <circle cx={i === 1 ? 338 : 399} cy={y} r="4" fill="#5df5d4" />
-          {[28, 432].map((x) => (
-            <rect
-              key={x}
-              x={x - 11}
-              y={y - 11}
-              width="22"
-              height="22"
-              rx="7"
-              fill="#162d42"
-              stroke="#64cdc5"
-            />
-          ))}
-        </g>
+    <svg aria-hidden="true" viewBox="0 0 510 265" className="w-full">
+      <circle cx="255" cy="212" r="201" stroke="#a7a59b" fill="none" strokeDasharray="3 4"/>
+      <path d="M10 212h490M255 0v252" stroke="#aaa69a" strokeDasharray="3 4" />
+      {Array.from({length: 101}, (_, i) => (
+        <path key={i} transform={'rotate(' + (i * 1.8 - 90) + ' 255 212)'}
+          d={i % 10 === 0 ? 'M255 15v67' : 'M255 23v59'}
+          stroke={i < 69 ? '#dc4e1f' : '#26251e'} strokeWidth={i % 10 ? 2.6 : 4} />
       ))}
-      <rect x="180" y="57" width="100" height="100" rx="29" fill="#102438" stroke="#20625f" />
-      <rect x="189" y="66" width="82" height="82" rx="21" fill="url(#chip)" />
-      <AudioLines x="206" y="83" width="48" height="48" color="#0d2b38" />
+      <path d="M55 212h400M142 212a113 113 0 0 1 226 0" fill="none" stroke="#25241f"/>
+      <path d="M242 204L354 62 268 221Z" fill="#25241f"/>
+      <circle cx="255" cy="212" r="23" fill="#25241f"/>
+      <circle cx="255" cy="212" r="8" fill="#f7f4eb"/>
+      <g fontFamily="monospace" fontSize="12" fill="#25241f">
+        <text x="55" y="236">000</text><text x="432" y="236">100</text>
+        <text x="8" y="18">+</text><text x="492" y="18">+</text>
+      </g>
     </svg>
   )
 }
@@ -84,31 +54,30 @@ function Auth({ onSession, expired }: { onSession: (s: Session) => void; expired
     }
   }
   return (
-    <main className="min-h-dvh grid lg:grid-cols-2 bg-white">
-      <section className="hero p-6 lg:p-[7vw] lg:flex lg:flex-col lg:justify-between">
-        <Logo />
-        <div className="hidden lg:block max-w-lg py-14">
-          <h1 className="text-5xl xl:text-6xl leading-[1.1] font-extrabold tracking-tight text-white">
-            Every request
-            <br />
-            <span className="text-teal-300">accounted for.</span>
-          </h1>
-          <p className="mt-5 max-w-sm leading-7 text-slate-300">
-            Issue API keys, track usage and check your limits from one console.
-          </p>
-          <Diagram />
+    <main className="cover">
+      <section className="hero">
+        <div className="masthead">
+          <Logo />
+          <span className="index">API gateway</span>
         </div>
-        <span className="hidden lg:block font-mono text-xs tracking-widest uppercase text-slate-400">
-          MeterFlow / API gateway
-        </span>
+        <div className="poster">
+          <h1>Every request<br/><em>accounted for.</em></h1>
+          <Diagram />
+          <div className="index flex justify-between border-t pt-3">
+            <span>Fig. 01</span>
+            <span>Request meter</span>
+            <span>MF / 01</span>
+          </div>
+        </div>
       </section>
       <section className="flex justify-center items-center px-6 py-10">
         <form className="w-full max-w-sm grid gap-5" onSubmit={submit}>
           <div>
-            <h2 className="text-3xl font-extrabold tracking-tight">
+            <p className="index accent mb-4">Developer console</p>
+            <h2 className="display">
               {signup ? 'Create a workspace' : 'Welcome back'}
             </h2>
-            <p className="mt-2 text-slate-600">
+            <p className="mt-2 muted">
               {signup ? 'Set up your organization and choose a plan.' : 'Sign in to your API console.'}
             </p>
           </div>
@@ -153,7 +122,7 @@ function Auth({ onSession, expired }: { onSession: (s: Session) => void; expired
                 <option value="PRO">Pro · 50,000 requests · ₹499</option>
                 <option value="ENTERPRISE">Enterprise · 500,000 requests · ₹1,999</option>
               </select>
-              <span className="mt-2 block font-medium text-xs text-slate-500">
+              <span className="mt-2 block font-medium text-xs muted">
                 Plans are fixed at signup. All charges are simulated.
               </span>
             </label>
@@ -163,12 +132,12 @@ function Auth({ onSession, expired }: { onSession: (s: Session) => void; expired
             {busy ? 'Please wait…' : signup ? 'Create workspace' : 'Sign in'}
             <ArrowRight size={17} />
           </button>
-          <p className="text-center text-sm text-slate-600">
+          <p className="text-center text-sm muted">
             {signup ? 'Already registered?' : 'New to MeterFlow?'}{' '}
             <button
               type="button"
               disabled={busy}
-              className="font-bold text-teal-800 hover:underline"
+              className="font-bold accent hover:underline"
               onClick={() => {
                 setSignup(!signup)
                 setError('')
@@ -198,14 +167,14 @@ export default function App() {
   if (!session) return <Auth expired={expired} onSession={setSession} />
   return (
     <>
-      <header className="bg-slate-900">
+      <header className="mast">
         <div className="wrap flex h-18 items-center gap-4">
           <Logo />
-          <span className="ml-auto truncate text-sm text-slate-200">{session.organizationName}</span>
+          <span className="ml-auto truncate text-sm font-mono">{session.organizationName}</span>
           <button
             onClick={() => logout(false)}
             aria-label="Sign out"
-            className="flex gap-2 items-center text-sm text-white hover:text-teal-300"
+            className="flex gap-2 items-center text-sm hover:underline"
           >
             <LogOut size={17} />
             <span className="hidden sm:block">Sign out</span>

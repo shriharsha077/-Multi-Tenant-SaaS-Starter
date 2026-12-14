@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Activity, Copy, KeyRound, Plus, RefreshCw } from 'lucide-react'
+import { Copy, Plus, RefreshCw } from 'lucide-react'
 import { api, ApiError, dailyTotals, explain, type Admission, type Key, type Usage } from './api'
 
 const number = (n: number) => n.toLocaleString('en-US')
@@ -16,23 +16,32 @@ function UsagePanel({ usage }: { usage: Usage }) {
     year: 'numeric',
     timeZone: 'UTC',
   })
+  const percent = Math.min(100, usage.admitted / usage.monthlyLimit * 100)
   return (
-    <section className="grid gap-5 md:grid-cols-3">
-      <div className="panel md:col-span-2">
+    <section className="ledger">
+      <div className="meter">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2>
-            <Activity size={19} /> Admitted requests
-          </h2>
-          <span className="sub">{month} UTC</span>
+          <h2 className="index">Admitted requests</h2>
+          <span className="index">{month} UTC</span>
         </div>
-        <div className="flex flex-wrap items-end gap-2 justify-between mt-4">
-          <p>
-            <strong className="text-4xl font-extrabold tracking-tight">{number(usage.admitted)}</strong>
-            <span className="text-slate-500"> / {number(usage.monthlyLimit)}</span>
-          </p>
-          <p className="font-mono text-xs text-teal-800">
-            {dateLabel(day.date)} · {number(day.count)}
-          </p>
+        <div className="readout">
+          <strong>{number(usage.admitted)}</strong>
+          <span> / {number(usage.monthlyLimit)}</span>
+        </div>
+        <svg className="w-full" viewBox="0 0 500 40" role="img" aria-label={number(usage.admitted) + ' requests used'}>
+          {Array.from({length:100}, (_,i) =>
+            <path key={i} d={'M' + (i * 5 + 2.5) + ' 0v' + (i % 10 ? 28 : 38)}
+              stroke={i < percent ? '#d34b1a' : '#c8c3b5'} strokeWidth="3"/>
+          )}
+          <path d={'M' + Math.min(498, Math.max(2, percent * 5)) + ' 0v40'} stroke="#23221e" strokeWidth="3"/>
+        </svg>
+        <div className="flex justify-between sub mt-2">
+          <span>{percent > 0 && percent < 0.01 ? '<0.01' : number(percent)}% used</span>
+          <span>{number(usage.remaining)} remaining</span>
+        </div>
+        <div className="flex justify-between index mt-7">
+          <span>Daily volume</span>
+          <span className="accent">{dateLabel(day.date)} · {number(day.count)}</span>
         </div>
         <div className="chart" onMouseLeave={() => select(undefined)}>
           {days.map(({ date, count }, i) => (
@@ -46,8 +55,8 @@ function UsagePanel({ usage }: { usage: Usage }) {
             >
               <span
                 className={
-                  'block w-full rounded-t-sm group-hover:bg-teal-500 ' +
-                  (count ? 'bg-teal-700' : 'bg-slate-300')
+                  'block w-full group-hover:bg-orange-600 ' +
+                  (count ? 'bg-stone-800' : 'bg-stone-400')
                 }
                 style={{ height: count ? Math.max((count / max) * 100, 4) + '%' : 3 }}
               />
@@ -59,11 +68,11 @@ function UsagePanel({ usage }: { usage: Usage }) {
           {days.length > 1 && <span>{dateLabel(days.at(-1)!.date)}</span>}
         </div>
       </div>
-      <section className="panel flex flex-col gap-4">
-        <h2>
-          Plan <span className="pill">{usage.plan}</span>
+      <section className="tariff">
+        <h2 className="index">
+          Subscription <span>{usage.plan}</span>
         </h2>
-        <dl className="grid gap-4 text-sm text-slate-600">
+        <dl className="grid text-sm">
           <div>
             <dt>Remaining requests</dt>
             <dd>{number(usage.remaining)}</dd>
@@ -77,7 +86,7 @@ function UsagePanel({ usage }: { usage: Usage }) {
             <dd>₹{number(usage.monthlyPricePaise / 100)}</dd>
           </div>
         </dl>
-        <p className="sub mt-auto border-t border-slate-100 pt-3">
+        <p className="mt-auto pt-6 leading-5 text-xs text-stone-300">
           Simulated fee. Every admitted call counts, including upstream errors.
         </p>
       </section>
@@ -88,9 +97,9 @@ function UsagePanel({ usage }: { usage: Usage }) {
 function History({ items }: { items: Admission[] }) {
   return (
     <section className="panel">
-      <h2>Recent requests</h2>
+      <h2><span className="index accent">03 /</span> Recent requests</h2>
       {!items.length ? (
-        <p className="mt-4 text-sm text-slate-600">
+        <p className="mt-4 text-sm muted">
           No admitted requests yet. Call the gateway, then refresh to see your results.
         </p>
       ) : (
@@ -114,7 +123,7 @@ function History({ items }: { items: Admission[] }) {
                   <td>{row.path}</td>
                   <td>
                     <span
-                      className={row.statusCode && row.statusCode < 400 ? 'pill' : 'text-orange-800'}
+                      className={row.statusCode && row.statusCode < 400 ? 'text-emerald-800' : 'text-orange-800'}
                     >
                       {row.statusCode ?? 'Pending'}
                     </span>
@@ -176,7 +185,7 @@ export default function Dashboard({ token, onExpired }: { token: string; onExpir
   return (
     <main className="wrap grid gap-5 py-8">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Overview</h1>
+        <h1 className="display"><span className="index accent mr-3">01 /</span>Overview</h1>
         <button className="secondary" disabled={busy} onClick={() => update()}>
           <RefreshCw size={15} className={busy ? 'animate-spin' : ''} /> Refresh
         </button>
@@ -189,7 +198,7 @@ export default function Dashboard({ token, onExpired }: { token: string; onExpir
           <section className="panel">
             <div className="flex items-center gap-3 flex-wrap">
               <h2>
-                <KeyRound size={18} /> API keys
+                <span className="index accent">02 /</span> API keys
               </h2>
               <span className="sub">
                 {active} of {data.usage.activeKeyLimit} active
@@ -212,7 +221,7 @@ export default function Dashboard({ token, onExpired }: { token: string; onExpir
             {data.keys.map((key) => (
               <div
                 key={key.id}
-                className="flex gap-x-6 gap-y-2 flex-wrap items-center border-t border-slate-100 mt-4 pt-4 text-sm"
+                className="flex gap-x-6 gap-y-2 flex-wrap items-center border-t border-stone-300 mt-4 pt-4 text-sm"
               >
                 <strong className="break-all">{key.name}</strong>
                 <code>{key.prefix}…</code>
@@ -239,7 +248,7 @@ export default function Dashboard({ token, onExpired }: { token: string; onExpir
       )}
       <dialog
         ref={dialog}
-        className="panel m-auto max-w-md w-[92vw] backdrop:bg-slate-950/60"
+        className="panel m-auto max-w-md w-[92vw] backdrop:bg-stone-950/60"
         aria-labelledby="modal-title"
         onCancel={(e) => {
           e.preventDefault()
@@ -279,7 +288,7 @@ export default function Dashboard({ token, onExpired }: { token: string; onExpir
             <p className="text-sm">
               Copy this secret now. You cannot view it again after closing this window.
             </p>
-            <code className="break-all select-all bg-slate-100 p-4 rounded-lg">{modal.secret}</code>
+            <code className="break-all select-all bg-stone-200 p-4">{modal.secret}</code>
             <div className="flex justify-end gap-3">
               <button
                 className="secondary"
